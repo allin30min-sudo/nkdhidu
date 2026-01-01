@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description"
+        content="SastaEkCart - Compare prices across Blinkit, Zepto, Swiggy Instamart & BigBasket. Get the best deals in one cart!">
+    <meta name="keywords"
+        content="grocery comparison, blinkit, zepto, instamart, bigbasket, quick commerce, grocery deals India">
+    <meta property="og:title" content="SastaEkCart - Ek Cart Mein Sabse Sasta">
+    <meta property="og:description"
+        content="Multiple apps ka jhanjhat khatam! Compare & buy from Blinkit, Zepto, Instamart, BigBasket in one click.">
+    <meta property="og:type" content="website">
+    <meta name="theme-color" content="#6366f1">
+    <title>SastaEkCart - Smart Grocery Shopping | Best Prices Guaranteed</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="filters.css">
+    <link rel="stylesheet" href="premium.css">
+
+    <!-- AppsFlyer SDK -->
+    <script>function updateAFBanner() { try { window.AF ? (window.af_banner = { isCalled: !0, callingPath: window.location.href }, AF("banners", "showBanner", window?.af_deeplink ? { additionalParams: { deep_link_value: window.af_deeplink } } : {})) : console.error("AppsFlyer SDK not initialized") } catch (e) { console.error("Error updating AppsFlyer banner:", e) } } !function (e, n, a, r, t, i, o, l, s) { e.AppsFlyerSdkObject = "AF", e.AF = e.AF || function () { (e.AF.q = e.AF.q || []).push([Date.now()].concat(Array.prototype.slice.call(arguments))) }, e.AF.id = e.AF.id || o, e.AF.plugins = {}, l = n.createElement(a), s = n.getElementsByTagName(a)[0], l.async = 1, l.src = "https://websdk.appsflyer.com?" + (i.length > 0 ? "st=" + i.split(",").sort().join(",") + "&" : "") + (o.length > 0 ? "af_id=" + o : ""), s.parentNode.insertBefore(l, s) }(window, document, "script", 0, 0, "banners", { banners: { key: "a1e4bcaa-a547-4077-bc35-70629e420c21" } })</script>
+</head>
+
+<body>
+    <!-- Header -->
+    <header id="header">
+        <div class="container">
+            <div class="logo">
+                <i class="fas fa-shopping-cart"></i>
+                <div>
+                    <h1>SastaEkCart</h1>
+                    <p>Ek Cart Mein Sabse Sasta</p>
+                </div>
+            </div>
+            <div class="header-controls">
+                <div class="pincode-input">
+                    <i class="fas fa-map-marker-alt"></i>
+                    <input type="text" id="pincode" placeholder="Pincode" maxlength="6">
+                    <button id="locationBtn" title="Detect My Location">
+                        <i class="fas fa-location-crosshairs"></i>
+                    </button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="searchInput" placeholder="Search for milk, bread, vegetables...">
+                    <button id="searchBtn"><i class="fas fa-search"></i></button>
+                </div>
+                <button class="cart-btn" id="cartBtn">
+                    <i class="fas fa-shopping-bag"></i>
+                    <span class="badge" id="cartBadge">0</span>
+                    <span class="cart-total" id="cartTotal">₹0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h2>Multiple apps ka jhanjhat khatam!</h2>
+            <p>Blinkit, Zepto, Instamart se sab sasta ek cart mein add karo aur ek click mein order.</p>
+            <button class="cta-btn" onclick="document.getElementById('searchInput').focus()">
+                <i class="fas fa-search"></i> Start Searching
+            </button>
+        </div>
+    </section>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="spinner"></div>
+        <p>Searching best prices...</p>
+    </div>
+
+    <!-- Search Results -->
+    <section id="results" class="results-section">
+        <div class="container">
+            <!-- Filters Bar -->
+            <div id="filtersBar" class="filters-bar" style="display: none;">
+                <div class="filter-group">
+                    <label><i class="fas fa-sort"></i> Sort By:</label>
+                    <select id="sortBy" onchange="applyFilters()">
+                        <option value="relevance">Relevance</option>
+                        <option value="price-low">Price: Low to High</option>
+                        <option value="price-high">Price: High to Low</option>
+                        <option value="name">Name: A to Z</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label><i class="fas fa-filter"></i> Filter:</label>
+                    <select id="filterBy" onchange="applyFilters()">
+                        <option value="all">All Products</option>
+                        <option value="available">Available Only</option>
+                        <option value="below-50">Under ₹50</option>
+                        <option value="50-100">₹50 - ₹100</option>
+                        <option value="above-100">Above ₹100</option>
+                    </select>
+                </div>
+
+                <div class="results-count">
+                    <span id="resultsCount">0 products found</span>
+                </div>
+            </div>
+
+            <div id="resultsGrid" class="results-grid"></div>
+        </div>
+    </section>
+
+    <!-- Cart Modal -->
+    <div id="cartModal" class="modal">
+        <div class="modal-content cart-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-shopping-bag"></i> Your Cart</h3>
+                <button class="close-btn" onclick="closeCart()">&times;</button>
+            </div>
+            <div class="modal-body" id="cartItems">
+                <div class="empty-cart">
+                    <i class="fas fa-shopping-cart"></i>
+                    <p>Your cart is empty</p>
+                </div>
+            </div>
+            <div class="modal-footer" id="cartFooter"></div>
+        </div>
+    </div>
+
+    <!-- Checkout Modal -->
+    <div id="checkoutModal" class="modal">
+        <div class="modal-content checkout-modal">
+            <div class="modal-header">
+                <h3><i class="fas fa-check-circle"></i> Checkout</h3>
+                <button class="close-btn" onclick="closeCheckout()">&times;</button>
+            </div>
+            <div class="modal-body" id="checkoutSummary"></div>
+            <div class="modal-footer">
+                <button class="btn-secondary" onclick="closeCheckout()">Cancel</button>
+                <button class="btn-primary" onclick="confirmCheckout()">Place Orders</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confetti Canvas -->
+    <canvas id="confetti"></canvas>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <p>&copy; 2025 SastaEkCart. All rights reserved.</p>
+            <p><small>Data powered by third-party APIs. Prices are indicative.</small></p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
